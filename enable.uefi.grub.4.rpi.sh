@@ -55,10 +55,10 @@ fi
 MYPIHW=`cat /proc/device-tree/model | strings | grep Raspberry | sed -e 's/Compute Module//g' | awk '{print $3}'`
 case $MYPIHW in
 	3)
-	MYUEFIFWLINK=https://github.com/pftf/RPi3/releases/download/v1.39/RPi3_UEFI_Firmware_v1.39.zip
+	MYUEFIFWLINK=https://github.com/pftf/RPi3/releases/download/v1.50/RPi3_UEFI_Firmware_v1.50.zip
 	;;
 	4|400)
-	MYUEFIFWLINK=https://github.com/pftf/RPi4/releases/download/v1.42/RPi4_UEFI_Firmware_v1.42.zip
+	MYUEFIFWLINK=https://github.com/pftf/RPi4/releases/download/v1.50/RPi4_UEFI_Firmware_v1.50.zip
 	;;
 	*)
 	echo " This hardware model - $MYPIHW - is not supported"
