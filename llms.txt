@@ -1,0 +1,45 @@
+# uefiboot4rpi
+
+> Guidance and automation for migrating Raspberry Pi OS/Debian-based Raspberry Pi systems from a traditional U-Boot boot setup to UEFI firmware with GRUB.
+
+`uefiboot4rpi` provides a shell script and accompanying documentation for converting a Raspberry Pi's existing SD-card boot partition into an EFI system partition and installing ARM64 GRUB so the system can boot through UEFI.
+
+The repository currently targets Raspberry Pi 3, Raspberry Pi 4, and Raspberry Pi 400 hardware. The script detects Raspberry Pi hardware and selects the corresponding UEFI firmware from the `pftf/RPi3` or `pftf/RPi4` releases. Raspberry Pi 5 is not supported by the script.
+
+The expected starting point is a Debian-family Raspberry Pi installation with a two-partition SD card: a FAT boot partition mounted at `/boot/firmware` and a Linux root partition. The system should have network access and use `apt`.
+
+The main script:
+
+* Verifies that it is running on Raspberry Pi hardware.
+* Verifies a Debian-like environment by checking for `apt`.
+* Requires `/boot/firmware` to be mounted and derives the underlying boot partition/device from that mount.
+* Installs required packages including `wget`, `unzip`, GRUB ARM64 packages, and `binutils` when necessary.
+* Backs up the original `/boot/firmware` contents to `/boot/firmware.ORIG`.
+* Changes the first partition to EFI type and formats it as FAT.
+* Creates `/boot/efi` and adjusts `/etc/fstab`.
+* Downloads and installs the appropriate PFTF UEFI firmware.
+* Installs GRUB and regenerates the GRUB configuration.
+* Leaves some UEFI firmware configuration to be completed manually after reboot.
+
+After running the script, the README instructs the user to enter the UEFI configuration interface and, where applicable, disable the 3 GB RAM limitation, configure SystemTable as `ACPI + DeviceTree`, and create/select a default boot entry pointing to `EFI/debian/grubaa64.efi`.
+
+This repository performs low-level disk, filesystem, bootloader, firmware, and `/etc/fstab` modifications. Treat the script as a system migration tool rather than a general-purpose installer, and verify backups and device/partition assumptions before execution.
+
+## Documentation
+
+* [README](https://github.com/useidel/uefiboot4rpi/blob/main/README.md): Project overview, prerequisites, assumptions, usage instructions, UEFI configuration, tested distributions, and known limitations.
+* [Installation script](https://github.com/useidel/uefiboot4rpi/blob/main/enable.uefi.grub.4.rpi.sh): Executable shell script that performs the UEFI/GRUB migration.
+* [License](https://github.com/useidel/uefiboot4rpi/blob/main/LICENSE): GPL-2.0 license text.
+
+## External References
+
+* [Raspberry Pi 4 UEFI Booting](https://community.tmpdir.org/t/raspberry-pi-4-uefi-booting/): Background material acknowledged by the project.
+* [Installing Debian ARM64 on a Raspberry Pi 3 in UEFI mode](https://pete.akeo.ie/2020/02/installing-debian-arm64-on-raspberry-pi-3.html): Background material acknowledged by the project.
+* [Raspberry Pi 4: Manjaro on UEFI firmware with Generic ARM kernel](https://forum.manjaro.org/t/raspberry-pi-4-manjaro-on-uefi-firmware-with-generic-arm-kernel/): Additional UEFI configuration reference.
+* [PFTF Raspberry Pi 3 UEFI releases](https://github.com/pftf/RPi3/releases): UEFI firmware consumed by the script for Raspberry Pi 3.
+* [PFTF Raspberry Pi 4 UEFI releases](https://github.com/pftf/RPi4/releases): UEFI firmware consumed by the script for Raspberry Pi 4/400.
+
+## Optional
+
+* [GitHub repository](https://github.com/useidel/uefiboot4rpi): Repository, source history, issues, and project metadata.
+
