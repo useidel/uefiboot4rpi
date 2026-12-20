@@ -18,10 +18,10 @@ The main script:
 * Changes the first partition to EFI type and formats it as FAT.
 * Creates `/boot/efi` and adjusts `/etc/fstab`.
 * Downloads and installs the appropriate PFTF UEFI firmware.
-* Installs GRUB and regenerates the GRUB configuration.
-* Leaves some UEFI firmware configuration to be completed manually after reboot.
+* Pre-configures the UEFI settings by writing the variables `RamLimitTo3GB` (default 0, i.e. 3 GB RAM limit disabled) and `SystemTableMode` (default 1, i.e. `ACPI + DeviceTree`) into the variable store of `RPI_EFI.fd`; the original file is kept as `/boot/firmware.ORIG/RPI_EFI.fd.vanilla`. The values can be overridden with the environment variables `UEFI_RAM_LIMIT_3GB` and `UEFI_SYSTEM_TABLE_MODE`, and the step can be skipped with `UEFI_CONFIGURE=0`. This requires `python3`.
+* Installs GRUB with `--force-extra-removable` (also as `EFI/BOOT/BOOTAA64.EFI`, the UEFI default boot path), copies GRUB's `grub.cfg` stub next to it, sets the debconf option `grub2/force_efi_extra_removable`, and regenerates the GRUB configuration.
 
-After running the script, the README instructs the user to enter the UEFI configuration interface and, where applicable, disable the 3 GB RAM limitation, configure SystemTable as `ACPI + DeviceTree`, and create/select a default boot entry pointing to `EFI/debian/grubaa64.efi`.
+After running the script, no manual UEFI configuration should be required: the firmware settings are pre-configured and the firmware boots GRUB from the removable media path by default. The README describes how to x-check the settings in the UEFI configuration interface and how to optionally create a dedicated boot entry pointing to `EFI/debian/grubaa64.efi`.
 
 This repository performs low-level disk, filesystem, bootloader, firmware, and `/etc/fstab` modifications. Treat the script as a system migration tool rather than a general-purpose installer, and verify backups and device/partition assumptions before execution.
 
